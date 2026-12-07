@@ -83,10 +83,12 @@
   function show(el, on) { el.classList.toggle('hidden', !on); }
 
   function startGame(G) {
+    const debug = G.debug; // keep the playtest handle across restarts
     const fresh = createGame(G.seed);
     // Swap the live game object in place so closures keep working.
     Object.keys(G).forEach(function (k) { delete G[k]; });
     Object.keys(fresh).forEach(function (k) { G[k] = fresh[k]; });
+    G.debug = debug;
     document.getElementById('log').innerHTML = '';
     log(G, 'Survey launched from Haven Station. 300s on the clock — chart the map.');
     log(G, 'Tip: slow down near a FUEL DEPOT to dock and refuel.');
