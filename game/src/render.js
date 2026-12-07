@@ -210,6 +210,12 @@
     }
     ctx.save();
     ctx.translate(s.x, s.y);
+    // Soft halo so the small skiff always reads against the starfield.
+    const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
+    halo.addColorStop(0, 'rgba(111,211,255,0.30)');
+    halo.addColorStop(1, 'rgba(111,211,255,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(0, 0, 26, 0, 6.2832); ctx.fill();
     ctx.rotate(s.angle);
     if (s.thrusting) {
       const flick = 10 + 4 * Math.sin(G.time * 42) + 2 * Math.sin(G.time * 97);

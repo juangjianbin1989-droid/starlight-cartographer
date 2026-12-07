@@ -170,6 +170,8 @@
     if (shot) {
       // Screenshot scene: run the real rules forward synchronously, render
       // once, and stop. No rAF loop, no audio, no randomness beyond the seed.
+      // Play/end scenes are mid-/post-game, so the title screen must go.
+      if (shot !== 'start') show(document.getElementById('title-screen'), false);
       try {
         SC.runShot(G, shot);
       } catch (e) {
