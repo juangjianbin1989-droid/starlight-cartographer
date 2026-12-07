@@ -38,16 +38,14 @@
   }
 
   // Deterministic autopilot used only by screenshot scenes. Same seed +
-  // same step count always gives the same frame. No hazards kill the pilot
-  // on purpose in 'play'; 'end' deliberately never brakes or refuels.
+  // same step count always gives the same frame. 'play' and 'end' both
+  // fly efficiently (refuel when low, chase the nearest unscanned planet);
+  // 'end' simply runs the whole mission to the clock so the shot shows the
+  // MISSION COMPLETE screen with real Data, charted systems and a score.
   SC.autopilot = function (G, mode) {
     const s = G.ship;
-    if (mode === 'end') {
-      const p = G.world.endTarget;
-      const d = Math.max(1, dist(s.x, s.y, p.x, p.y));
-      return { tx: (p.x - s.x) / d, ty: (p.y - s.y) / d }; // full thrust, no braking
-    }
     // 'play': refuel when low, otherwise chase the nearest unscanned planet.
+    // 'end' flies the same efficient route — only the run length differs.
     if (s.fuel < 40) {
       const depot = nearestDepotStar(G);
       if (s.fuel > 95) return pdSteer(s, s.x, s.y);
@@ -74,10 +72,12 @@
       return;
     }
     if (mode === 'end') {
-      // Bad horizon: full thrust at the farthest world, never brake, never
-      // dock, never scan — fuel runs out and the skiff strands.
-      for (let i = 0; i < 7200 && G.state === 'play'; i++) { // up to 120s
+      // Full mission on the efficient autopilot: scan, refuel, never
+      // strand — runs until the 300s mission clock expires (18000 steps
+      // at 1/60) so the shot shows MISSION COMPLETE with a real score.
+      for (let i = 0; i < 18000 && G.state === 'play'; i++) {
         SC.stepGame(G, SC.autopilot(G, 'end'), C.STEP);
+        SC.tryScan(G); // scan whenever a planet comes in range
       }
     }
   };
